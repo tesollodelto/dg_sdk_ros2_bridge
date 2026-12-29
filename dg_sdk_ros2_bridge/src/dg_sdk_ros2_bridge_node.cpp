@@ -1,8 +1,11 @@
 #include "dg_bridge_includes.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
 #include <iterator>
+#include <mutex>
+#include <thread>
 #include <tuple>
 
 class DGSDKRos2Bridge : public rclcpp::Node {
@@ -39,11 +42,28 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     RCLCPP_INFO(this->get_logger(),
                 "DG SDK ROS2 Bridge Node Started Successfully");
   }
+
+  // In developer mode this process controls the motors, and the gripper applies
+  // the last duty until it gets another one. In operator mode the gripper
+  // controls them itself, so let it go on.
+  ~DGSDKRos2Bridge() override {
+    if (developer_mode_) {
+      SystemStop();
+      // The SDK thread may just be sending the duty of its last cycle. Wait for
+      // it: DisconnectToGripper() sends zero duty once more.
+      std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    DisconnectToGripper();
+    std::lock_guard<std::mutex> lock(instance_mutex_);
+    instance_ = nullptr;
+  }
+
   static void OnConnected() {
     // std::cout << "Connected gripper server" << std::endl;
     RCLCPP_INFO(rclcpp::get_logger("dg_sdk_ros2_bridge"),
                 "Connected gripper server");
 
+    std::lock_guard<std::mutex> lock(instance_mutex_);
     if (instance_) {
       auto msg = std_msgs::msg::Bool();
       msg.data = true;
@@ -55,6 +75,7 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     // std::cout << "Disconnected gripper server" << std::endl;
     RCLCPP_INFO(rclcpp::get_logger("dg_sdk_ros2_bridge"),
                 "Disconnected gripper server");
+    std::lock_guard<std::mutex> lock(instance_mutex_);
     if (instance_) {
       auto msg = std_msgs::msg::Bool();
       msg.data = false;
@@ -97,12 +118,14 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     msg.load_detection_joint = data.loadDetectionJoint;
 
     // Publish the gripper data
+    std::lock_guard<std::mutex> lock(instance_mutex_);
     if (instance_) {
       instance_->gripper_data_publisher_->publish(msg);
     }
   }
 
   static void OnCountPeriod(const int period) {
+    std::lock_guard<std::mutex> lock(instance_mutex_);
     if (instance_) {
       auto msg = std_msgs::msg::Int32();
       msg.data = period;
@@ -118,6 +141,7 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     msg.report.assign(diagnose.report,
                       strnlen(diagnose.report, sizeof(diagnose.report)));
 
+    std::lock_guard<std::mutex> lock(instance_mutex_);
     if (instance_) {
       instance_->diagnosis_publisher_->publish(msg);
     }
@@ -137,6 +161,7 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     std::copy(std::begin(recvSensorData.tactile),
               std::end(recvSensorData.tactile), msg.tactile.begin());
 
+    std::lock_guard<std::mutex> lock(instance_mutex_);
     if (instance_) {
       instance_->fingertip_sensor_publisher_->publish(msg);
     }
@@ -147,6 +172,7 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     auto msg = dg_msgs::msg::ReceivedGPIOData();
     std::copy(recvGPIOData.GPIO, recvGPIOData.GPIO + 4, msg.gpio.begin());
 
+    std::lock_guard<std::mutex> lock(instance_mutex_);
     if (instance_) {
       instance_->gpio_data_publisher_->publish(msg);
     }
@@ -164,6 +190,8 @@ class DGSDKRos2Bridge : public rclcpp::Node {
 
  private:
   static DGSDKRos2Bridge* instance_;
+  static std::mutex instance_mutex_;  // guards instance_ against the SDK thread
+  bool developer_mode_ = false;
 
   void setupServices() {
     // System Setting Services
@@ -676,6 +704,9 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     DG_RESULT result = SetGripperSystem(setting);
 RCLCPP_INFO(this->get_logger(), "Gripper Option Set Result: %d", result);
     InitializedCallback();
+    if (result == DG_RESULT_NONE) {
+      developer_mode_ = setting.controlMode == CONTROL_MODE_DEVELOPER;
+    }
     response->result = static_cast<int>(result);
   }
 
@@ -1802,6 +1833,7 @@ RCLCPP_INFO(this->get_logger(), "Gripper Option Set Result: %d", result);
 
 // Static member definition
 DGSDKRos2Bridge* DGSDKRos2Bridge::instance_ = nullptr;
+std::mutex DGSDKRos2Bridge::instance_mutex_;
 
 int main(int argc, char* argv[]) {
   rclcpp::init(argc, argv);
