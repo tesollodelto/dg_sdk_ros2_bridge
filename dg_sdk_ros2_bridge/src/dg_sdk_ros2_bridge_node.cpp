@@ -5,8 +5,15 @@
 #include <cstring>
 #include <iterator>
 #include <mutex>
+#include <string>
 #include <thread>
 #include <tuple>
+
+// Copies a string into a fixed-size SDK field. Longer strings are cut.
+template <std::size_t N>
+void copyText(const std::string& from, char (&to)[N]) {
+  to[from.copy(to, N - 1)] = '\0';
+}
 
 class DGSDKRos2Bridge : public rclcpp::Node {
  public:
@@ -679,20 +686,13 @@ class DGSDKRos2Bridge : public rclcpp::Node {
   void setGripperSystemCallback(
       const std::shared_ptr<dg_msgs::srv::SetGripperSystem::Request> request,
       std::shared_ptr<dg_msgs::srv::SetGripperSystem::Response> response) {
-    GripperSystemSetting setting;
+    GripperSystemSetting setting{};
 
-    // strncpy(setting.comport, request->setting.comport.c_str(),
-    //         MAX_COMPORT_NAME_SIZE - 1);
-
-    // strncpy(setting.ip, request->setting.ip.c_str(),
-    //         MAX_GRIPPER_IP_ADDRESS_SIZE - 1);
     RCLCPP_INFO(
         this->get_logger(), "Setting Gripper System with IP: %s, Comport: %s",
         request->setting.ip.c_str(), request->setting.comport.c_str());
-    memcpy(setting.ip, request->setting.ip.c_str(),
-           MAX_GRIPPER_IP_ADDRESS_SIZE);
-    memcpy(setting.comport, request->setting.comport.c_str(),
-           MAX_COMPORT_NAME_SIZE);
+    copyText(request->setting.ip, setting.ip);
+    copyText(request->setting.comport, setting.comport);
 
     setting.port = request->setting.port;
     setting.readTimeout = request->setting.read_timeout;
