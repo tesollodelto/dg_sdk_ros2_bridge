@@ -66,7 +66,7 @@ def main(args=None):
     gs.moving_inpose = 0.5
     gs.joint_inpose = [0.0] * 20
     gs.joint_offset = [0.0] * 20
-    gs.received_data_type = [1, 2, 0, 0, 0, 0]
+    gs.received_data_type = [1, 2, 0, 0, 0, 0, 0, 0]
     gs.joint_count = 12
     gs.finger_count = 3
 
