@@ -67,8 +67,6 @@ extern "C"
 	///		DG_RESULT_NONE																			Normal
 	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
 	///		DG_RESULT_SOCK_FAILED_WSA_START_UP	WSA										Start Up Errors
-	///		
-	/// 	Socket									Communication Exception Thrown
 	DGSDK DG_RESULT ConnectToGripper();
 
 	/// @ brief Options to set default values for gripper Motion. If you do not perform this option, you will not be able to control the gripper
@@ -95,13 +93,23 @@ extern "C"
 	/// @ brief Sets the gripper IP and Port
 	/// @ param
 	///		#Data Types									#Variables									#Description
-	///		int													ip												Enter the IP to change
+	///		int*												ip												Enter the IP to change
 	///		int													port											Enter the port to change
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
 	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
 	DGSDK DG_RESULT SetIp(int* ip, int port);
+
+	/// @ brief Sets the gripper Mac address
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		int16_t											addr											Enter the mac address 00 ~ FF
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	DGSDK DG_RESULT SetMacAddress(int16_t addr);
 
 	/********************************************************************************************
 	****    Callback
@@ -175,7 +183,6 @@ extern "C"
 	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
 	DGSDK DG_RESULT CallbackForOnReceivedGPIOData(ReceivedGPIOCallback GPIODataCallback);
 
-
 	/// @ brief Receive Data Processing status
 	/// @ param
 	///		#Data Types									#Variables									#Description
@@ -201,12 +208,12 @@ extern "C"
 	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
 	///		DG_RESULT_DATA_IS_NOT_BOOLEAN													Only 0 and 1 can be entered
 	///		DG_RESULT_DATA_IS_NEGATIVE															Cannot enter negative values
-	DGSDK DG_RESULT SetLowPassFilterAlpha(int isUsed, float alpha);
+	DGSDK DG_RESULT SetLowPassFilterAlpha(int isOn, float alpha);
 
 	/// @ brief Boot mode entry function for firmware download
 	/// @ param
 	///		#Data Types									#Variables									#Description
-	///		int													isOn											Setting the boot mode
+	///		char*												password									Enter Boot mode password
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -268,20 +275,11 @@ extern "C"
 	///		DG_RESULT_OVERFLOW_RECIPE_GRASP_COUNT										Recipe grasp number entry error
 	DGSDK DG_RESULT SetBootRecipe(int recipePoseNumber, int recipeGainNumber, int recipeGraspNumber);
 
-	/// @ brief Sets the recipe to start upon gripper booting.
-	/// @ param
-	///		#Data Types									#Variables									#Description
-	///		int													recipePoseNumber						Set the pose recipe number
-	///		int													recipeGainNumber						Set the gain recipe number
-	///		int													recipeGraspNumber						Set the grasp recipe number
+	/// @ brief Writes data to the EEPROM.
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
-	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
-	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
-	///		DG_RESULT_OVERFLOW_RECIPE_POSE_COUNT										Recipe pose number entry error
-	///		DG_RESULT_OVERFLOW_RECIPE_GAIN_COUNT										Recipe gain number entry error
-	///		DG_RESULT_OVERFLOW_RECIPE_GRASP_COUNT										Recipe grasp number entry error
+	///		DG_RESULT_NOT_SUPPORTED_CONTROL_MODE_DEVELOPER						Only supported OPERATOR MODE
 	DGSDK DG_RESULT EEPROMWrite();
 
 	/// @ brief Run the gripper self-diagnostics. Diagnoses motor communication, control cycles, temperature, current, articulation, and vibration. 
@@ -292,9 +290,18 @@ extern "C"
 	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
 	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
 	///		DG_RESULT_IS_MOVING																		Gripper in motion
+	///		DG_RESULT_NOT_SUPPORTED_CONTROL_MODE_DEVELOPER						Only supported OPERATOR MODE
 	DGSDK DG_RESULT SystemDiagnosis();
 
-	/// @ Backup Settings is a feature that allows you to back up the currently applied data and save it to your PC
+	/// @ brief Clear the gripper errors
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	DGSDK DG_RESULT ResetError();
+
+	/// @ brief Backup Settings is a feature that allows you to back up the currently applied data and save it to your PC
 	/// @ param
 	///		#Data Types									#Variables									#Description
 	///		char*												path											Enter the save path
@@ -309,7 +316,7 @@ extern "C"
 	/// @ brief This feature is supported by operator mode only. This function reads data from a backed up file on the given path and restores it to the associated gripper.
 	/// @ param
 	///		#Data Types									#Variables									#Description
-	///		char*												path											Enter the save path
+	///		char*												path											Enter the backup folder path
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -325,10 +332,10 @@ extern "C"
 	///				six basic grasp modes: three-legged, two-legged, parallel, and enveloping, and you can utilize grasp options, position control modes, and more to perform grasp actions in different ways.
 	/// @ param
 	///		#Data Types									#Variables									#Description
-	//		int													graspMode									Setting the grasp mode
-	//		float												graspForce									Set grasp strength
-	//		int													graspOption								Set grasp options
-	//		int													smoothGrasping							Using soft grasps	
+	///		int													graspMode									Setting the grasp mode
+	///		float												graspForce									Set grasp strength
+	///		int													graspOption								Set grasp options
+	///		int													smoothGrasping							Using soft grasps	
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -341,7 +348,7 @@ extern "C"
 	/// @ brief Change grasp strength. This function allows you to change the grasp strength of any grasp without setting anything else
 	/// @ param
 	///		#Data Types									#Variables									#Description
-	//		float												graspForce									Set grasp strength
+	///		float												graspForce									Set grasp strength
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -379,7 +386,6 @@ extern "C"
 	/// @ param
 	///		#Data Types									#Variables									#Description
 	///		float*												gainP											Enter P Gain
-	///		int													fingerNumber								Enter the finger number
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -429,7 +435,6 @@ extern "C"
 	/// @ param
 	///		#Data Types									#Variables									#Description
 	///		float*												gainD											Enter D Gain
-	///		int													fingerNumber								Enter the finger number
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -482,7 +487,6 @@ extern "C"
 	///		#Data Types									#Variables									#Description
 	///		float*												gainI											Enter the I gain
 	///		float*												iLimit											Setting the Error Integral Maximum
-	///		int													fingerNumber								Enter the finger number
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -553,7 +557,6 @@ extern "C"
 	///		float*												gainD											Enter the D gain
 	///		float*												gainI											Enter the I gain
 	///		float*												iLimit											Setting the Error Integral Maximum
-	///		int													fingerNumber								Enter the finger  number
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -680,7 +683,6 @@ extern "C"
 	/// @ param
 	///		#Data Types									#Variables									#Description
 	///	    int*												positionMode								Enable position control mode
-	///		int													fingerNumber								Enter the finger number
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -744,7 +746,6 @@ extern "C"
 	/// @ param
 	///		#Data Types									#Variables									#Description
 	///	    float*												targetCurrent								Enter a target current value (mA)
-	///		int													fingerNumber								Enter the finger number
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
@@ -766,24 +767,106 @@ extern "C"
 	///		DG_RESULT_OVERFLOW_CURRENT_LIMIT												Maximum current value exceeded
 	DGSDK DG_RESULT SetTargetCurrentAll(int* targetCurrent);
 
-	/// @ brief Sets the target current value for a single finger joint.
+	/// @ brief Sets the current I gain value and error integral maximum for one joint.
 	/// @ param
 	///		#Data Types									#Variables									#Description
-	///	    float*												targetCurrent								Enter a target current value (mA)
+	///		float												currentGainI									Enter the I gain
+	///		float												currentILimit								Setting the Error Integral Maximum
+	///		int													jointNumber								Enter the joint number
 	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
 	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
-	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
-	///		DG_RESULT_OVERFLOW_CURRENT_LIMIT												Maximum current value exceeded
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
+	///		DG_RESULT_OVERFLOW_JOINT_COUNT													Errors in entering joint numbers
 	DGSDK DG_RESULT SetJointCurrentGainI(float currentGainI, float currentILimit, int jointNumber);
+
+	/// @ brief Sets the current I gain value and error integral maximum for a single finger.
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float*												currentGainI									Enter the I gain
+	///		float*												currentILimit								Setting the Error Integral Maximum
+	///		int													fingerNumber								Enter the finger number
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
+	///		DG_RESULT_OVERFLOW_FINGER_COUNT												Finger number entry error
 	DGSDK DG_RESULT SetJointCurrentGainIFinger(float* currentGainI, float* currentILimit, int fingerNumber);
+
+	/// @ brief Sets the current I gain value and error integral maximum for all joints.
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float*												currentGainI									Enter the I gain
+	///		float*												currentILimit								Setting the Error Integral Maximum
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
 	DGSDK DG_RESULT SetJointCurrentGainIAll(float* currentGainI, float* currentILimit);
+
+	/// @ brief Sets the current I gain value and error integral maximum for base joints of DG-4F-M.
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float*												currentGainI									Enter the I gain
+	///		float*												currentILimit								Setting the Error Integral Maximum
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
+	///		DG_RESULT_OVERFLOW_FINGER_COUNT												Finger number entry error
 	DGSDK DG_RESULT SetJointCurrentGainIBase(float* currentGainI, float* currentILimit);
 
+	/// @ brief Sets the current P Gain value for one joint.
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float												currentGainP								Enter P Gain
+	///		int													jointNumber								Enter the joint number
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
+	///		DG_RESULT_OVERFLOW_JOINT_COUNT													Errors in entering joint numbers
 	DGSDK DG_RESULT SetJointCurrentGainP(float currentGainP, int jointNumber);
+
+	/// @ brief Sets the current P gain value for a single finger joint.
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float*												currentGainP								Enter P Gain
+	///		int													fingerNumber								Enter the finger number
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
+	///		DG_RESULT_OVERFLOW_FINGER_COUNT												Finger number entry error
 	DGSDK DG_RESULT SetJointCurrentGainPFinger(float* currentGainP, int fingerNumber);
+
+	/// @ brief Sets the current P Gain value for all joints.
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float*												currentGainP								Enter P Gain
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
 	DGSDK DG_RESULT SetJointCurrentGainPAll(float* currentGainP);
+
+	/// @ brief Sets the current P gain value for base joints of DG-4F-M.
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float*												currentGainP								Enter P Gain
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_VALUE_IS_NEGATIVE															Cannot enter negative values
+	///		DG_RESULT_OVERFLOW_FINGER_COUNT												Finger number entry error
 	DGSDK DG_RESULT SetJointCurrentGainPBase(float* currentGainP);
 
 	/// @ brief Saves the current gripper joint position information, the currently set action time, to the entered number of pose recipes. 
@@ -1237,6 +1320,52 @@ extern "C"
 	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
 	DGSDK DG_RESULT MoveTCPAll(float* targetTCP);
 
+	/// @ brief Configure unexpected load detection
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		int													isOn											Setting the load detection mode
+	///		int													currentLimit									Enter the maximum value of the joint current limit
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
+	DGSDK DG_RESULT SetLoadDetection(int isOn, int currentLimit);
+
+	/// @ brief Configure overtemperature detection
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float												tempLimit									Enter the maximum value of the joint Temperture limit
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_DIAGNOSING_SYSTEM														Running diagnostic mode
+	DGSDK DG_RESULT SetTemperatureAlarm(float tempLimit);
+
+	/// @ brief Enables or disables contact detection mode (6-axis F/T sensor only)
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		int													setContactMode							Enter whether to enable the mode
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_NOT_SUPPORTED_SENSOR_TYPE											Only support 6-axis F/T Sensor
+	DGSDK DG_RESULT EnableFTSensorContactMode(int setContactMode);
+
+	/// @ brief Configures contact detection parameters (6-axis F/T sensor only)
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		float												threshold									Enter the minimum detection threshold
+	///		float												lpfAlpha										Enter the value of low pass filter (0.0 ~ 1.0)
+	/// @ returns
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	///		DG_RESULT_SYSTEM_SETTING_NOT_PERFORMED										No system setup
+	///		DG_RESULT_NOT_SUPPORTED_SENSOR_TYPE											Only support 6-axis F/T Sensor
+	DGSDK DG_RESULT SetFTSensorContactConfig(float* threshold, float* lpfAlpha);
+
 	/// @ brief Retrieves the TCP coordinates of the current gripper
 	/// @ param
 	///		#Data Types									#Variables									#Description
@@ -1287,12 +1416,11 @@ extern "C"
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
 	DGSDK DG_RESULT SetFingerTipDataZero();
-
+	
 	/// @ brief Sets current position to Encoder zero
 	///  @return 
 	///     #Value																							#Description
 	///     DG_RESULT_NONE																			 Normal
-	/// 
 	DGSDK DG_RESULT SetJointEncoderZero();
 
 	/// @ brief This function is a getter that retrieves data from the ReceivedGripperData struct
@@ -1309,7 +1437,7 @@ extern "C"
 	/// @ param
 	///		#Data Types									#Variables									#Description
 	///		int*												countPeriod									input a pointer to the int various to get Communication Period ( Hz )
-	/// @ returns	
+	/// @ returns
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
 	DGSDK DG_RESULT GetCommunicationPeriod(int* countPeriod);
@@ -1344,14 +1472,23 @@ extern "C"
 	/// @ brief This function is a getter that retrieves data from the DiagnosisSystem struct
 	/// @ param
 	///		#Data Types									#Variables									#Description
-	///		DiagnosisSystem*								diagnosisData								
+	///		DiagnosisSystem*								diagnosisData								input a pointer to the diagnosisData struct
 	/// @ returns	
 	/// 	#Value																							#Description
 	///		DG_RESULT_NONE																			Normal
-	DGSDK DG_RESULT	GetDiagnosisSystem(DiagnosisSystem* diagnosisData);
+	DGSDK DG_RESULT GetDiagnosisSystem(DiagnosisSystem* diagnosisData);
+
+	/// @ brief This function is a getter that retrieves data from the ModuleConfig struct
+	/// @ param
+	///		#Data Types									#Variables									#Description
+	///		ModuleConfig*									moduleConfig								input a pointer to the moduleConfig struct
+	/// @ returns	
+	/// 	#Value																							#Description
+	///		DG_RESULT_NONE																			Normal
+	DGSDK DG_RESULT GetModuleConfiguration(ModuleConfig* moduleConfig);
 #ifdef __cplusplus
 }
 #endif
 #endif // DGSDK_H
 
-// Version 2.0.0 
+// Version 3.0.0

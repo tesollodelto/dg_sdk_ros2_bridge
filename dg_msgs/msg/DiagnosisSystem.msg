@@ -1,20 +1,17 @@
 # DiagnosisSystem message
-# Struct for checking result values in diagnostic functions
+# Progress and result of the gripper self-diagnosis
 
-# Processes that are performing diagnostic functions
-int32 process
-
-# Check order for each diagnostic feature
+# Current step (DG_DIAGNOSIS_STEP enum value)
+# 0 none, 1 summary, 10 joint range, 20 current, 30 temperature,
+# 40 communication, 50 last error, 60 init
 int32 step
 
-# Results when checking intermodule communication
-int32 joint_id
+# Diagnostic status (DG_DIAGNOSIS_STATE enum value)
+# 0 idle, 1 diagnosing, 2 complete, 3 error
+int32 state
 
-# Resulting values when checking communication cycles
-int32 period
+# Joint currently being diagnosed
+int32 current_joint
 
-# Result values when examining joints
-int32 joint
-
-# Resulting values when temperature is checked
-int32 temperature
+# Diagnosis report
+string report

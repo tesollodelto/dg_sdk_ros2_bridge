@@ -34,8 +34,11 @@ int32 product_id
 # Gripper firmware version
 int32 firmware_version
 
-# Module communication error code
-int32 module_error_code
+# Last error code (DG_RESULT enum value)
+int32 last_error_code
 
 # Gripper internal control period
 int32 control_period
+
+# Joint on which a load is detected, 0 = none
+int32 load_detection_joint

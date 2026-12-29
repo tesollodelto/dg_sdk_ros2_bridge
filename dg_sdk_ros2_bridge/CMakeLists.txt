@@ -24,7 +24,7 @@ add_executable(dg_sdk_ros2_bridge_node
 
 # Link libraries
 target_link_libraries(dg_sdk_ros2_bridge_node
-  ${CMAKE_CURRENT_SOURCE_DIR}/libs/libDGSDK_200.so
+  ${CMAKE_CURRENT_SOURCE_DIR}/libs/libDGSDK_300.so
 )
 
 # Target dependencies
@@ -59,7 +59,7 @@ install(DIRECTORY include/
 
 # Install shared library
 # Rename to libDGSDK.so to match the SONAME embedded in the .so
-install(FILES libs/libDGSDK_200.so
+install(FILES libs/libDGSDK_300.so
   DESTINATION lib
   RENAME libDGSDK.so
 )

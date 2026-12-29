@@ -3,28 +3,31 @@
 ## Compatibility Notice ⚠️
 
 > **Important:**  
-> - The current SDK included in this repository (`libDGSDK.so v1.4.0`) is **not compatible** with recent firmware versions.  
+> - This package is built with **DGSDK v3.0.0** (`libs/libDGSDK_300.so`), which is made for firmware **v4.0 or later**.  
+>   With older firmware some functions do not work (diagnosis, load detection, temperature alarm, MAC address) or return `1007` (firmware version not supported).
 > - **Firmware–SDK Compatibility:**
->   | Model | Minimum Firmware Version | Required SDK Version | Notes |
+>   | Model | Firmware Version | DGSDK Version | Notes |
 >   |--------|--------------------------|----------------------|--------|
->   | **B model** | v3.6 or later | **DG SDK v1.6.0+** | Motor direction were revised starting from firmware v3.6.|
->   | **M model** | v2.8 ~ v.2.x | **DG SDK v1.6.0+** | Motor direction were revised starting from firmware v2.8. |
->    | **M model** | v3.0 ~ v.3.x | **DG SDK v2.0.0+** | |
+>   | **M, S model** | v4.0 or later | **v3.0.0** | This version of the package. |
+>   | **M model** | v3.0 ~ v3.x | **v2.0.0+** | |
+>   | **M model** | v2.8 ~ v2.x | **v1.6.0+** | Motor directions were revised starting from firmware v2.8. |
+>   | **B model** | v3.6 or later | **v1.6.0+** | Motor directions were revised starting from firmware v3.6. |
 
+> **Do not replace only the library.**  
+> SDK v3.0.0 changed the data structures in `DGDataTypes.h`, so the library, the headers in `include/` and the node must be from the same SDK version. To stay with SDK v2.0.0, check out commit `f740fc9` of this repository.
 
-> - You can obtain the updated SDK library (`libDGSDK.so`) from Tesollo’s official USB package or distribution.  
->   Replace the existing file in:
->   ```
->   dg_sdk_ros2_bridge/libs/libDGSDK.so
->   ```
->   (Either rename  `libDGSDK_140.so` or `libDGSDK_160.so` → `libDGSDK.so`, or overwrite directly and rebuild your workspace.)
+> **Changed messages (SDK v2.0.0 → v3.0.0):**  
+> - `ReceivedGripperData`: `module_error_code` is now `last_error_code`, `load_detection_joint` is new.  
+> - `ReceivedFingertipSensorData`: `tactile` has 795 values (up to 159 per finger), and `sensor_type` has new numbers.  
+> - `DiagnosisSystem`: now `step`, `state`, `current_joint` and `report`.  
+> - Rebuild `dg_msgs` and every package that uses it.
 
 > **Architecture Support:**  
 > - The DG SDK currently supports **x86_64 architecture only**.  
 > - Running on **ARM64 (aarch64)** platforms such as Jetson or Raspberry Pi is **not supported** and may lead to build or runtime errors.
 
 ## Overview
-The DG SDK ROS2 Bridge provides a ROS2 interface for the DELTO gripper, allowing Python developers to control the gripper without needing C++ knowledge. This bridge wraps the DG SDK (v1.4.0 included; v1.6.0+ recommended) and exposes its functionality through ROS2 services and messages.
+The DG SDK ROS2 Bridge provides a ROS2 interface for the DELTO gripper, allowing Python developers to control the gripper without needing C++ knowledge. This bridge wraps the DG SDK (v3.0.0 included) and exposes its functionality through ROS2 services and messages.
 
 ## Features
 - **Python-friendly Interface**: Control the gripper entirely through Python using ROS2 services
@@ -34,7 +37,7 @@ The DG SDK ROS2 Bridge provides a ROS2 interface for the DELTO gripper, allowing
 
 ## Requirements
 - ROS2 (tested on Humble and Jazzy)
-- DG SDK library (libDGSDK.so v1.4.0 included)
+- DG SDK library (libDGSDK.so v3.0.0 included)
 - Python 3
 - dg_msgs package (custom messages and services)
 

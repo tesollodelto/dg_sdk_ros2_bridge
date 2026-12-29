@@ -1,5 +1,10 @@
 #include "dg_bridge_includes.hpp"
 
+#include <algorithm>
+#include <cstring>
+#include <iterator>
+#include <tuple>
+
 class DGSDKRos2Bridge : public rclcpp::Node {
  public:
   DGSDKRos2Bridge() : Node("dg_sdk_ros2_bridge") {
@@ -87,8 +92,9 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     msg.current_blend_index = data.currentBlendIndex;
     msg.product_id = data.productID;
     msg.firmware_version = data.firmwareVersion;
-    msg.module_error_code = data.moduleErrorCode;
+    msg.last_error_code = data.lastErrorCode;
     msg.control_period = data.controlPeriod;
+    msg.load_detection_joint = data.loadDetectionJoint;
 
     // Publish the gripper data
     if (instance_) {
@@ -105,28 +111,12 @@ class DGSDKRos2Bridge : public rclcpp::Node {
   }
 
   static void OnDiagnosisData(const DiagnosisSystem diagnose) {
-    // diag = diagnose;
-    int process;
-    int step;
-    int jointId;
-    int period;
-    int joint;
-    int temperature;
-
-    process = diagnose.process;
-    step = diagnose.step;
-    jointId = diagnose.jointId;
-    period = diagnose.period;
-    joint = diagnose.joint;
-    temperature = diagnose.temperature;
-
     auto msg = dg_msgs::msg::DiagnosisSystem();
-    msg.process = process;
-    msg.step = step;
-    msg.joint_id = jointId;
-    msg.period = period;
-    msg.joint = joint;
-    msg.temperature = temperature;
+    msg.step = diagnose.step;
+    msg.state = diagnose.state;
+    msg.current_joint = diagnose.currentJoint;
+    msg.report.assign(diagnose.report,
+                      strnlen(diagnose.report, sizeof(diagnose.report)));
 
     if (instance_) {
       instance_->diagnosis_publisher_->publish(msg);
@@ -142,9 +132,10 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     std::copy(recvSensorData.forceTorque,
               recvSensorData.forceTorque + 6 * MAX_FINGER_COUNT,
               msg.force_torque.begin());
-    std::copy(recvSensorData.tactile,
-              recvSensorData.tactile + 18 * MAX_FINGER_COUNT,
-              msg.tactile.begin());
+    static_assert(std::tuple_size<decltype(msg.tactile)>::value ==
+                  std::size(ReceivedFingertipSensorData{}.tactile));
+    std::copy(std::begin(recvSensorData.tactile),
+              std::end(recvSensorData.tactile), msg.tactile.begin());
 
     if (instance_) {
       instance_->fingertip_sensor_publisher_->publish(msg);
@@ -925,8 +916,9 @@ RCLCPP_INFO(this->get_logger(), "Gripper Option Set Result: %d", result);
       response->gripper_data.current_blend_index = data.currentBlendIndex;
       response->gripper_data.product_id = data.productID;
       response->gripper_data.firmware_version = data.firmwareVersion;
-      response->gripper_data.module_error_code = data.moduleErrorCode;
+      response->gripper_data.last_error_code = data.lastErrorCode;
       response->gripper_data.control_period = data.controlPeriod;
+      response->gripper_data.load_detection_joint = data.loadDetectionJoint;
     }
 
     response->result = static_cast<int>(result);

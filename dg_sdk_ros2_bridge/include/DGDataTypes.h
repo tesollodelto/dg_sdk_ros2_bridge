@@ -3,7 +3,6 @@
 
 #include <stdint.h>
 
-
 /********************************************************************************************
 ****    Defines
 *********************************************************************************************/
@@ -14,6 +13,9 @@
 
 /// @brief Maximum number of joints.
 #define MAX_JOINT_COUNT 20
+
+/// @brief Maximum number of modules.
+#define MAX_MODULE_COUNT 25
 
 /// @brief Maximum count of finger
 #define MAX_FINGER_COUNT 5
@@ -28,7 +30,7 @@
 #define CARTESIAN_COORDINATE_POSE_COUNT 6
 
 /// @brief Maximum communication data size
-#define MAX_RECEIVED_DATA_SIZE 1024
+#define MAX_RECEIVED_DATA_SIZE 2048
 
 /// @brief Gripper IP Size
 #define MAX_GRIPPER_IP_ADDRESS_SIZE 32
@@ -105,6 +107,7 @@ typedef enum DG_RESULT
 	DG_RESULT_OVERFLOW_BLEND_WAIT_TIME,
 	DG_RESULT_NOT_FOUND_RESTORE_DATA,
 	DG_RESULT_RESTORE_START,
+	DG_REUSLT_OVERFLOW_TEMPERATURE_LIMIT_DATA,
 
 	DG_RESULT_NOT_ARRIVED = 200,
 	DG_RESULT_NOT_START_BLEND_MOVE,
@@ -141,6 +144,53 @@ typedef enum DG_RESULT
 	DG_RESULT_MODULE_FAULT_24,
 	DG_RESULT_MODULE_FAULT_25,
 
+	DG_REULT_LOAD_DETECTION_1 = 441,
+	DG_REULT_LOAD_DETECTION_2,
+	DG_REULT_LOAD_DETECTION_3,
+	DG_REULT_LOAD_DETECTION_4,
+	DG_REULT_LOAD_DETECTION_5,
+	DG_REULT_LOAD_DETECTION_6,
+	DG_REULT_LOAD_DETECTION_7,
+	DG_REULT_LOAD_DETECTION_8,
+	DG_REULT_LOAD_DETECTION_9,
+	DG_REULT_LOAD_DETECTION_10,
+	DG_REULT_LOAD_DETECTION_11,
+	DG_REULT_LOAD_DETECTION_12,
+	DG_REULT_LOAD_DETECTION_13,
+	DG_REULT_LOAD_DETECTION_14,
+	DG_REULT_LOAD_DETECTION_15,
+	DG_REULT_LOAD_DETECTION_16,
+	DG_REULT_LOAD_DETECTION_17,
+	DG_REULT_LOAD_DETECTION_18,
+	DG_REULT_LOAD_DETECTION_19,
+	DG_REULT_LOAD_DETECTION_20,
+	DG_REULT_LOAD_DETECTION_21,
+	DG_REULT_LOAD_DETECTION_22,
+	DG_REULT_LOAD_DETECTION_23,
+	DG_REULT_LOAD_DETECTION_24,
+	DG_REULT_LOAD_DETECTION_25,
+
+	DG_RESULT_TEMPERATURE_ALARM_1 = 471,
+	DG_RESULT_TEMPERATURE_ALARM_2,
+	DG_RESULT_TEMPERATURE_ALARM_3,
+	DG_RESULT_TEMPERATURE_ALARM_4,
+	DG_RESULT_TEMPERATURE_ALARM_5,
+	DG_RESULT_TEMPERATURE_ALARM_6,
+	DG_RESULT_TEMPERATURE_ALARM_7,
+	DG_RESULT_TEMPERATURE_ALARM_8,
+	DG_RESULT_TEMPERATURE_ALARM_9,
+	DG_RESULT_TEMPERATURE_ALARM_10,
+	DG_RESULT_TEMPERATURE_ALARM_11,
+	DG_RESULT_TEMPERATURE_ALARM_12,
+	DG_RESULT_TEMPERATURE_ALARM_13,
+	DG_RESULT_TEMPERATURE_ALARM_14,
+	DG_RESULT_TEMPERATURE_ALARM_15,
+	DG_RESULT_TEMPERATURE_ALARM_16,
+	DG_RESULT_TEMPERATURE_ALARM_17,
+	DG_RESULT_TEMPERATURE_ALARM_18,
+	DG_RESULT_TEMPERATURE_ALARM_19,
+	DG_RESULT_TEMPERATURE_ALARM_20,
+
 	DG_RESULT_SOCK_EXCEPTION = 500,
 	DG_RESULT_SOCK_FAILED_WSA_START_UP = 501,
 
@@ -150,17 +200,19 @@ typedef enum DG_RESULT
 	DG_RESULT_NOT_SUPPORTED_CONTROL_MODE_OPERATOR,
 	DG_RESULT_NOT_SUPPORTED_CONTROL_MODE_DEVELOPER,
 	DG_RESULT_NOT_SUPPORTED_PORT_NUM,
+	DG_RESULT_NOT_SUPPORTED_FIRMWARE_VERSION,
+	DG_RESULT_NOT_SUPPORTED_SENSOR_TYPE,
 
-	// Modbus Result
 	DG_RESULT_PORT_EXCEPTION = 2000,
 	DG_RESULT_PORT_FAILED_START_UP,
 	DG_RESULT_PORT_SET_CONFIG_ERROR,
 	DG_RESULT_PORT_SET_TIMEOUT_ERROR,
 	DG_RESULT_PORT_SET_COMMASK_ERROR,
 
-	// DIAGNOSIS RESULTS
 	DG_RESULT_DIAGNOSING_SYSTEM = 2009,
 
+	DG_RESULT_LOAD_MODEL_FAILED = 5001,
+	DG_RESULT_MODEL_INFERENCE_FAILED,
 }DG_RESULT;
 
 /// @brief Enumerated constants for setting up gripper models
@@ -172,7 +224,11 @@ typedef enum DG_MODEL
 	DG_MODEL_DG_2F_M = 0x2F02,
 
 	DG_MODEL_DG_3F_B = 0x3F01,
+
 	DG_MODEL_DG_3F_M = 0x3F02,
+
+	DG_MODEL_DG_3F_M6 = 0x3F03,
+	DG_MODEL_DG_3F_M9 = 0x3F04,
 
 	DG_MODEL_DG_4F_M = 0x4F02,
 
@@ -224,14 +280,16 @@ typedef enum GAIN_MODE
 typedef enum DEVELOPER_MODE_COMMAND
 {
 	DEVELOPER_MODE_COMMAND_GET_DATA = 0x01,
+	DEVELOPER_MODE_COMMAND_GET_ID_AND_VERSION = 0x08,
+	DEVELOPER_MODE_COMMAND_GET_JOINT_ID = 0x09,
+
 	DEVELOPER_MODE_COMMAND_SET_RECEIVED_DATA = 0x02,
 	DEVELOPER_MODE_COMMAND_SET_DUTY = 0x05,
 	DEVELOPER_MODE_COMMAND_SET_GPIO = 0x06,
 	DEVELOPER_MODE_COMMAND_SET_IP_ADDRESS = 0x07,
-	DEVELOPER_MODE_COMMAND_GET_ID_AND_VERSION = 0x08,
-	DEVELOPER_MODE_COMMAND_GET_JOINT_ID = 0x09,
 	DEVELOPER_MODE_COMMAND_SET_BOOT_MODE = 0x0A,
 	DEVELOPER_MODE_COMMAND_SET_FT_OFFSET_ZERO = 0x0B,
+	DEVELOPER_MODE_COMMAND_SET_FT_SENSOR_MODE = 0x0C,
 }DG_CONTROL_COMMAND;
 
 /// @brief Enumeration of data types that can be received from the gripper
@@ -283,6 +341,7 @@ typedef enum DG_GRASP_MODE
 	DG_GRASP_MODE_2F_2FINGER = 51,
 	DG_GRASP_MODE_2F_2FINGER_ENVELOP,
 
+	DG_GRASP_MODE_CUSTOMIZE,
 }DG_GRASP_MODE;
 
 /// @brief Enumerated constants for setting gripper grasp options
@@ -296,30 +355,61 @@ typedef enum DG_GRASP_OPTION
 	DG_GRASP_OPTION_SET_TILT,
 }DG_GRASP_OPTION;
 
-/// @brief Enumeration for checking diagnostic status during gripper diagnostics
-typedef enum DG_DIAGNOSIS
-{
-	DG_DIAGNOSIS_STEP_JOINT_ID = 1,
-	DG_DIAGNOSIS_STEP_PERIOD,
-	DG_DIAGNOSIS_STEP_TEMPERATURE,
-	DG_DIAGNOSIS_STEP_JOINT,
-
-	DG_DIAGNOSIS_RESULT_NONE,
-	DG_DIAGNOSIS_RESULT_STANBY,
-
-	DG_DIAGNOSIS_RESULT_OK = 100,
-	DG_DIAGNOSIS_RESULT_FAULT = 200,
-}DG_DIAGNOSIS;
-
 /// @brief Enumerated constant for identify attached sensor type
 typedef enum DG_SENSOR_TYPE
 {
-	DG_SENSOR_TYPE_FT_SENSOR_6_AXIS = 1,
-	DG_SENSOR_TYPE_FT_SENSOR_3_AXIS,
-	DG_SENSOR_TYPE_TACTILE_M,
-	DG_SENSOR_TYPE_FT_SENSOR_4_AXIS,
-	DG_SENSOR_TYPE_TACTILE_S
+	DG_SENSOR_TYPE_NONE = 0,
+	DG_SENSOR_TYPE_M_FT_SENSOR_6_AXIS,
+	DG_SENSOR_TYPE_M_FT_SENSOR_3_AXIS,
+
+	DG_SENSOR_TYPE_M_TACTILE = 21,
+	DG_SENSOR_TYPE_M_TACTILE_HIGH,
+	DG_SENSOR_TYPE_M_TACTILE_3D,
+	DG_SENSOR_TYPE_M_TACTILE_TYPE2,
+
+	DG_SENSOR_TYPE_S_FT_SENSOR_6_AXIS = 41,
+
+	DG_SENSOR_TYPE_S_TACTILE = 61,
+	DG_SENSOR_TYPE_S_TACTILE_3D,
 }DG_SENSOR_TYPE;
+
+/// @brief Enumeration for checking diagnose step
+typedef enum DG_DIAGNOSIS_STEP
+{
+	DG_DIAGNOSIS_STEP_NONE = 0,
+	DG_DIAGNOSIS_STEP_SUMMARY,
+
+	DG_DIAGNOSIS_STEP_JOINT_RANGE = 10,
+	DG_DIAGNOSIS_STEP_CURRENT_VALUE = 20,
+	DG_DIAGNOSIS_STEP_TEMPERATURE = 30,
+	DG_DIAGNOSIS_STEP_COMMUNICATION = 40,
+	DG_DIAGNOSIS_STEP_LAST_ERROR = 50,
+	DG_DIAGNOSIS_STEP_INIT = 60,
+}DG_DIAGNOSIS_STEP;
+
+/// @brief Enumeration for checking diagnose state
+typedef enum DG_DIAGNOSIS_STATE
+{
+	DG_DIAGNOSIS_STATE_IDLE,
+	DG_DIAGNOSIS_STATE_DIAGNOSING,
+	DG_DIAGNOSIS_STATE_COMPLETE,
+	DG_DIAGNOSIS_STATE_ERROR,
+}DG_DIAGNOSIS_STATE;
+
+/// @brief Enumerated constant for identify module types
+typedef enum DG_MODULE_TYPE
+{
+	DG_MODULE_TYPE_M,
+	DG_MODULE_TYPE_S,
+	DG_MODULE_TYPE_FT_SENSOR_6_AXIS = 0x21,
+	DG_MODULE_TYPE_FT_SENSOR_3_AXIS,
+	DG_MODULE_TYPE_TACTILE_M,
+	DG_MODULE_TYPE_FT_SENSOR_6_AXIS_S,
+	DG_MODULE_TYPE_FT_TACTILE_S,
+	DG_MODULE_TYPE_TACTILE_M_HIGH,
+	DG_MODULE_TYPE_TACTILE_3D,
+	DG_MODULE_TYPE_TACTILE_TYPE2,
+}DG_MODULE_TYPE;
 
 #ifdef __linux__
 #pragma pack(push, 1)
@@ -328,19 +418,20 @@ typedef enum DG_SENSOR_TYPE
 ****    structs
 *********************************************************************************************/
 /// @brief Struct for checking the data provided by the gripper
-///Name							Size(byte)					Description
-///joint								80							Position information for gripper joints(Unit: degree)
-///current							80							Current Information for Gripper Joints/(Unit: mA)
-///velocity							80							Velocity Information for Gripper Joints(Unit: rpm) (DG - 3F - B models are not supported)
-///temperature						80							Temperature information for gripper joints(Unit: ¡ÆC) (DG - 3F - B models are not supported)
-///TCP								120						Coordinates of each fingertip endpoint(Unit: Postioin = mm, Rotation = degree) (x, y, z, rx, ry, rz)
-///moving							4							Movement state information for all joints of the gripper
-///targetArrived					4							Target Position Arrival Status Information for All Gripper Joints
-///blendMoveStatus				4							Status information when using the Blend Joint feature
-///productID						4							Gripper ID
-///firmwareVerision				4							Gripper firmware version
-///moduleErrorCode				4							Module communication error
-///controlPeriod					4							Gripper internal control period
+/// Name							Size(byte)					Description
+/// joint								80							Position information for gripper joints(Unit: degree)
+/// current							80							Current Information for Gripper Joints/(Unit: mA)
+/// velocity							80							Velocity Information for Gripper Joints(Unit: rpm) (DG - 3F - B models are not supported)
+/// temperature					80							Temperature information for gripper joints(Unit: ¡ÆC) (DG - 3F - B models are not supported)
+/// TCP								120						Coordinates of each fingertip endpoint(Unit: Postioin = mm, Rotation = degree) (x, y, z, rx, ry, rz)
+/// moving							4							Movement state information for all joints of the gripper
+/// targetArrived					4							Target Position Arrival Status Information for All Gripper Joints
+/// blendMoveStatus				4							Status information when using the Blend Joint feature
+/// productID						4							Gripper ID
+/// firmwareVerision				4							Gripper firmware version
+/// lastErrorCode					4							Last error code
+/// controlPeriod					4							Gripper internal control period
+/// loadDectionJoint				4							Joint number where a load is detected. A value of 0 indicates no load
 typedef struct ReceivedGripperData
 {
 	float joint[MAX_JOINT_COUNT];
@@ -354,8 +445,9 @@ typedef struct ReceivedGripperData
 	int currentBlendIndex;
 	int productID;
 	int firmwareVersion;
-	int moduleErrorCode;
+	int lastErrorCode;
 	int controlPeriod;
+	int loadDetectionJoint;
 }ReceivedGripperData;
 
 /// @brief Recipe Setup Structures for Using Blend Motion
@@ -374,7 +466,7 @@ typedef struct RecipeBlendData
 
 /// @brief Struct for setting up gripper communication connections
 ///	Name							Size(byte)					Description
-///	comport							8							Setting comfort for RS485 connections
+///	comport							32							Setting comfort for RS485 connections
 ///	ip									32							Setting the IP for TCP / IP connections
 ///	port								4							Setting the PORT for TCP / IP connections
 ///	readTimeout					4							Setting the communication timeout time
@@ -395,17 +487,17 @@ typedef struct GripperSystemSetting
 }GripperSystemSetting;
 
 /// @brief Preference Struct for Driving Grippers
-// Name							Size(byte)					Description
-// jointOffset						80							Setting the Position Offset for Gripper Joints
-// jointInpose						80							Setting the angle to check the reach of a gripper joint
-// tcpInpose							20							Setting the distance to determine the reach of a fingertip location
-// orientationInpose				20							Setting the angle for fingertip reach checks
-// receivedDataType				24							Set the type of data you want to receive
-// movingInpose					4							Setting angles to determine movement of gripper joints
-// jointCount						4							Number of joints in the gripper model currently in use
-// fingerCount						4							The number of fingers of the gripper model currently in use
-// model								4							Set the gripper model you are currently using
-// dutyByteLength					1							Incoming data size for the current model
+/// Name						Size(byte)					Description
+/// jointOffset						80							Setting the Position Offset for Gripper Joints
+/// jointInpose						80							Setting the angle to check the reach of a gripper joint
+/// tcpInpose						20							Setting the distance to determine the reach of a fingertip location
+/// orientationInpose				20							Setting the angle for fingertip reach checks
+/// receivedDataType				24							Set the type of data you want to receive
+/// movingInpose					4							Setting angles to determine movement of gripper joints
+/// jointCount						4							Number of joints in the gripper model currently in use
+/// fingerCount						4							The number of fingers of the gripper model currently in use
+/// model							4							Set the gripper model you are currently using
+/// dutyByteLength				1							Incoming data size for the current model
 typedef struct GripperSetting
 {
 	float jointOffset[MAX_JOINT_COUNT];
@@ -478,14 +570,13 @@ typedef struct RecipeGraspData
 /// sensorType						4							Attached sensor type
 /// attachedFinger					20							Attached finger index
 /// forceTorque						120						Force-Torque sensor data
-/// tactTile							180						Tactile sensor data
+/// tactTile							1590						Tactile sensor data
 typedef struct ReceivedFingertipSensorData
 {
 	int sensorType;
 	int attachedFinger[MAX_FINGER_COUNT];
-
 	float forceTorque[6 * MAX_FINGER_COUNT];
-	uint16_t tactile[18 * MAX_FINGER_COUNT];
+	int16_t tactile[795];
 }ReceivedFingertipSensorData;
 
 /// @brief Struct for Checking Gripper GPIO Data
@@ -498,21 +589,29 @@ typedef struct ReceivedGPIOData
 
 /// @brief Struct for checking result values in diagnostic functions
 /// Name						Size(byte)					Description
-/// process							4							Processes that are performing diagnostic functions
-/// step								4							Check order for each diagnostic feature
-/// jointId							4							Results when checking intermodule communication
-/// period							4							Resulting values when checking communication cycles
-/// joint								4							Result values when examining joints
-/// temperature					4							Resulting values when temperature is checked
+/// step								4							Current Diagnostic Step
+/// state								4							Diagnostic Status
+/// currentJoint						4							Currently Diagnosed Joint Number
+/// report						  8192						Diagnosis Report
 typedef struct DiagnosisSystem
 {
-	int process;
-	int step;
-	int jointId;
-	int period;
-	int joint;
-	int temperature;
+	DG_DIAGNOSIS_STEP step;
+	DG_DIAGNOSIS_STATE state;
+	int currentJoint;
+	char report[8192];
 }DiagnosisSystem;
+
+/// @brief Struct for checking module configuration provided by the gripper
+/// Name						Size(byte)					Description
+/// appVersion						4							Module firmware version
+/// bootVersion					4							Module bootloader version
+/// identity							1							Module type M / S
+typedef struct ModuleConfig
+{
+	int appVersion[MAX_MODULE_COUNT];
+	int bootVersion[MAX_MODULE_COUNT];
+	int8_t identity[MAX_MODULE_COUNT];
+}ModuleConfig;
 
 #ifdef __linux__
 #pragma pack(pop)
@@ -554,4 +653,4 @@ extern "C"
 #endif
 #endif // DGDATATYPES_H
 
-// Version 2.0.0
+// Version 3.0.0
