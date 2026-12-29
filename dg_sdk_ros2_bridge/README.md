@@ -1,4 +1,4 @@
-# DG SDK ROS2 Bridge
+# DGSDK ROS2 Bridge
 
 ## Compatibility Notice ⚠️
 
@@ -23,11 +23,11 @@
 > - Rebuild `dg_msgs` and every package that uses it.
 
 > **Architecture Support:**  
-> - The DG SDK currently supports **x86_64 architecture only**.  
+> - The DGSDK currently supports **x86_64 architecture only**.  
 > - Running on **ARM64 (aarch64)** platforms such as Jetson or Raspberry Pi is **not supported** and may lead to build or runtime errors.
 
 ## Overview
-The DG SDK ROS2 Bridge provides a ROS2 interface for the DELTO gripper, allowing Python developers to control the gripper without needing C++ knowledge. This bridge wraps the DG SDK (v3.0.0 included) and exposes its functionality through ROS2 services and messages.
+The DGSDK ROS2 Bridge provides a ROS2 interface for the DELTO gripper, allowing Python developers to control the gripper without needing C++ knowledge. This bridge wraps the DGSDK (v3.0.0 included) and exposes its functionality through ROS2 services and messages.
 
 ## Features
 - **Python-friendly Interface**: Control the gripper entirely through Python using ROS2 services
@@ -37,7 +37,7 @@ The DG SDK ROS2 Bridge provides a ROS2 interface for the DELTO gripper, allowing
 
 ## Requirements
 - ROS2 (tested on Humble and Jazzy)
-- DG SDK library (libDGSDK.so v3.0.0 included)
+- DGSDK library (libDGSDK.so v3.0.0 included)
 - Python 3
 - dg_msgs package (custom messages and services)
 
@@ -196,7 +196,7 @@ ROS2 Services/Messages (dg_msgs)
        ↓
 C++ Bridge Node (dg_sdk_ros2_bridge_node)
        ↓
-DG SDK Library (libDGSDK.so)
+DGSDK Library (libDGSDK.so)
        ↓
 DELTO Gripper Hardware
 ```

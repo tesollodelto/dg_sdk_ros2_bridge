@@ -3,7 +3,7 @@
 <package format="3">
   <name>dg_sdk_ros2_bridge</name>
   <version>1.0.0</version>
-  <description>ROS2 bridge for DG SDK to interface with DELTO gripper</description>
+  <description>ROS2 bridge for DGSDK to interface with DELTO gripper</description>
   <maintainer email="khc@tesollo.com">hongcheol</maintainer>
   <license>BSD-3-Clause</license>
 

@@ -19,7 +19,7 @@ class DGSDKRos2Bridge : public rclcpp::Node {
  public:
   DGSDKRos2Bridge() : Node("dg_sdk_ros2_bridge") {
     instance_ = this;
-    RCLCPP_INFO(this->get_logger(), "DG SDK ROS2 Bridge Node Starting...");
+    RCLCPP_INFO(this->get_logger(), "DGSDK ROS2 Bridge Node Starting...");
 
     connected_publisher_ =
         this->create_publisher<std_msgs::msg::Bool>("/dg/connected", 10);
@@ -47,7 +47,7 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     InitializedCallback();
 
     RCLCPP_INFO(this->get_logger(),
-                "DG SDK ROS2 Bridge Node Started Successfully");
+                "DGSDK ROS2 Bridge Node Started Successfully");
   }
 
   // In developer mode this process controls the motors, and the gripper applies
