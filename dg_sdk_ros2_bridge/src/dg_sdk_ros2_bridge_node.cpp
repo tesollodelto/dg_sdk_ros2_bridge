@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <csignal>
 #include <cstring>
 #include <iterator>
 #include <mutex>
@@ -50,16 +51,8 @@ class DGSDKRos2Bridge : public rclcpp::Node {
                 "DGSDK ROS2 Bridge Node Started Successfully");
   }
 
-  // In developer mode this process controls the motors, and the gripper applies
-  // the last duty until it gets another one. In operator mode the gripper
-  // controls them itself, so let it go on.
   ~DGSDKRos2Bridge() override {
-    if (developer_mode_) {
-      SystemStop();
-      // The SDK thread may just be sending the duty of its last cycle. Wait for
-      // it: DisconnectToGripper() sends zero duty once more.
-      std::this_thread::sleep_for(std::chrono::milliseconds(20));
-    }
+    releaseMotors();
     DisconnectToGripper();
     std::lock_guard<std::mutex> lock(instance_mutex_);
     instance_ = nullptr;
@@ -198,7 +191,8 @@ class DGSDKRos2Bridge : public rclcpp::Node {
  private:
   static DGSDKRos2Bridge* instance_;
   static std::mutex instance_mutex_;  // guards instance_ against the SDK thread
-  bool developer_mode_ = false;
+  bool developer_mode_ = false;     // set by the last set_gripper_system
+  bool developer_session_ = false;  // has been connected in that mode
 
   void setupServices() {
     // System Setting Services
@@ -682,6 +676,20 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     */
   }
 
+  // In developer mode this process controls the motors, and the gripper applies
+  // the last duty until it gets another one. Call this before anything that ends
+  // the control. In operator mode the gripper controls the motors itself, so let
+  // it go on.
+  void releaseMotors() {
+    if (!developer_session_) {
+      return;
+    }
+    SystemStop();
+    // The SDK thread may just be sending the duty of its last cycle.
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    SystemStop();
+  }
+
   // Callback implementations
   void setGripperSystemCallback(
       const std::shared_ptr<dg_msgs::srv::SetGripperSystem::Request> request,
@@ -701,11 +709,17 @@ class DGSDKRos2Bridge : public rclcpp::Node {
     setting.slaveID = request->setting.slave_id;
     setting.baudrate = request->setting.baudrate;
 
+    // In operator mode the SDK does not stop its control loop of developer mode
+    // any more.
+    if (setting.controlMode == CONTROL_MODE_OPERATOR) {
+      releaseMotors();
+    }
     DG_RESULT result = SetGripperSystem(setting);
 RCLCPP_INFO(this->get_logger(), "Gripper Option Set Result: %d", result);
     InitializedCallback();
     if (result == DG_RESULT_NONE) {
       developer_mode_ = setting.controlMode == CONTROL_MODE_DEVELOPER;
+      developer_session_ = developer_session_ && developer_mode_;
     }
     response->result = static_cast<int>(result);
   }
@@ -747,7 +761,13 @@ RCLCPP_INFO(this->get_logger(), "Gripper Option Set Result: %d", result);
   void connectToGripperCallback(
       const std::shared_ptr<dg_msgs::srv::ConnectToGripper::Request>,
       std::shared_ptr<dg_msgs::srv::ConnectToGripper::Response> response) {
+    // A second connection ends the control loop of the first one, and the SDK
+    // does not send zero duty then.
+    releaseMotors();
     DG_RESULT result = ConnectToGripper();
+    if (result == DG_RESULT_NONE) {
+      developer_session_ = developer_mode_;
+    }
     response->result = static_cast<int>(result);
   }
 
