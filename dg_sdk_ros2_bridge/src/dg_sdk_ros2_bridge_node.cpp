@@ -1857,6 +1857,15 @@ std::mutex DGSDKRos2Bridge::instance_mutex_;
 
 int main(int argc, char* argv[]) {
   rclcpp::init(argc, argv);
+  // rclcpp ends the node on SIGINT and SIGTERM only. Closing the terminal has to
+  // end it in the same way, or the motors keep their last duty in developer
+  // mode. If the node was started with nohup, leave it that way.
+  if (std::signal(SIGHUP, [](int) { std::raise(SIGTERM); }) == SIG_IGN) {
+    std::signal(SIGHUP, SIG_IGN);
+  }
+  // A write to something closed must not end the node either. That is the pipe of
+  // our log when its reader is gone, or the socket of the SDK.
+  std::signal(SIGPIPE, SIG_IGN);
   rclcpp::spin(std::make_shared<DGSDKRos2Bridge>());
   rclcpp::shutdown();
   return 0;
