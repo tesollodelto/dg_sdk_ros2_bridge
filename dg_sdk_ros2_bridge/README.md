@@ -135,6 +135,14 @@ move_joint_all(positions=[...])
 
 > **Tip:** Run `ros2 service list | grep dg` to see all available services at runtime.
 
+### Stopping in Developer Mode
+
+With `control_mode = 1` the bridge node controls the motors itself, and the gripper keeps applying the last duty that it received.
+
+- End the node with `Ctrl+C`. It releases the motors first, also when you close its terminal instead.
+- After a crash or `kill -9` the motors stay energized.
+- To connect again, restart the node. A second `connect_to_gripper` releases the motors and returns `500`.
+
 ## Example Code
 
 ```python
