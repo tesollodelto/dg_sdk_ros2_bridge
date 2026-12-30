@@ -16,6 +16,7 @@ int32[5] attached_finger
 float32[30] force_torque
 
 # Tactile sensor data, one finger after the other. Values per finger by sensor type:
+# 1 and 41: 3 (contact point x, y, z), only with firmware 4.0 and later
 # 21: 15   22: 96   23 and 62: 159 (total x, y, z, then x, y, z of 52 cells)
 # 24: 19   61: 18
 int16[795] tactile
